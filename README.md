@@ -1,4 +1,4 @@
-﻿# Passthrough VR Player (A-Frame)
+﻿# A-Frame Passthrough Player
 
 A WebXR VR video player built with A-Frame, focused on passthrough/mixed-reality viewing (camera/chroma passthrough, desktop screensharing, and flexible video presets).
 
