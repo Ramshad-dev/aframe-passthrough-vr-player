@@ -16,7 +16,7 @@ const isHlsSource = (src) => /\.m3u8(?:$|[?#])/i.test(src || '')
 
 const getScreenConfig = () => {
     if (!screenConfigPromise) {
-        screenConfigPromise = fetch('/screen/config')
+        screenConfigPromise = fetch('./screen/config')
             .then((res) => res.ok ? res.json() : null)
             .catch(() => null)
     }
