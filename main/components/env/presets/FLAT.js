@@ -1,4 +1,4 @@
-
+﻿
 import { El } from "../../../elems.js";
 import { Store } from "../../../store.js";
 import { createEl, setAttr } from "../../../utils.js";
@@ -10,7 +10,7 @@ import { PRESET } from "../constants.js";
 const bgs = [
     {
         name: 'sky tower',
-        src: '/assets/gltf/mountain_movie_lounge/scene.gltf',
+        src: './assets/gltf/mountain_movie_lounge/scene.gltf',
         poi: [
             {
                 tv: {
@@ -27,7 +27,7 @@ const bgs = [
     },
     {
         name: 'cinema hall',
-        src: '/assets/gltf/cinema/cinema.gltf',
+        src: './assets/gltf/cinema/cinema.gltf',
         poi: [
             {
                 tv: {
