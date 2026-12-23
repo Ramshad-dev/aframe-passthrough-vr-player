@@ -1,7 +1,7 @@
 # AFRAME VR PLAYER
 VR Video player built using html & js.
 - [Screenshots](#screenshots)
-- [Feedback/Suggestions](#feedbacksuggestions)
+- [Bugs/Improvements](#bugsimprovements)
 - [Usage/Installation](#usageinstallation)
    * [Online](#online)
    * [CLI](#cli)
@@ -17,18 +17,16 @@ VR Video player built using html & js.
 ![quest 3](./docs/quest3-emul.jpg)
 ![reset page](./docs/reset-page.JPG)
 
-## Feedback/Suggestions
+## Bugs/Improvements
 
-Google group: https://groups.google.com/g/avrplayer/
-
-Github issues: https://github.com/mysterion/aframe-vr-player/issues
+Github issues: https://github.com/raffleberry/aframe-vr-player/issues
 
 ## Usage/Installation
 ### Online
-Use the [online version](https://mysterion.github.io/aframe-vr-player/) on your web browser. Choose the video with file picker. 
+Use the [online version](https://raffleberry.github.io/aframe-vr-player/) on your web browser. Choose the video with file picker. 
 
 ### CLI
-1) Download `avrp` from [avrp releases](https://github.com/mysterion/avrp/releases) section
+1) Download `avrp` from [avrp releases](https://github.com/raffleberry/avrp/releases) section
 2) Choose the `videos` folder
 3) Make sure your device and PC are connected on the same wifi/network
 4) go to the URL specified on the cli (192.168.X.X) on web browser of your device(I recommend Chrome on cardboard or firefox reality on oculus quest)
@@ -50,17 +48,17 @@ avrp --update
 # Press Enter to update
 
 ```
-[More info](https://github.com/mysterion/avrp?tab=readme-ov-file#usage)
+[More info](https://github.com/raffleberry/avrp?tab=readme-ov-file#usage)
 
 
 
 ## Development
 ```sh
-git clone https://github.com/mysterion/aframe-vr-player.git
+git clone https://github.com/raffleberry/aframe-vr-player.git
 cd aframe-vr-player
 
-# go install github.com/mysterion/avrp@latest
-# or download the CLI from https://github.com/mysterion/avrp/releases
+# go install github.com/raffleberry/avrp@latest
+# or download the CLI from https://github.com/raffleberry/avrp/releases
 # 
 avrp --dev
 ```
