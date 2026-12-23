@@ -1,10 +1,14 @@
-# AFRAME VR PLAYER
-VR Video player built using html & js.
+﻿# Passthrough VR Player (A-Frame)
+
+A WebXR VR video player built with A-Frame, focused on passthrough/mixed-reality viewing (camera/chroma passthrough, desktop screensharing, and flexible video presets).
+
+> Forked from [mysterion/aframe-vr-player](https://github.com/mysterion/aframe-vr-player) and evolving as an independent passthrough-VR project.
+
 - [Screenshots](#screenshots)
 - [Bugs/Improvements](#bugsimprovements)
 - [Usage/Installation](#usageinstallation)
    * [Online](#online)
-   * [CLI](#cli)
+   * [CLI (with avrp)](#cli-with-avrp)
 - [Development](#development)
 - [Compatibility](#compatibility)
 - [Contributing](#contributing)
@@ -19,47 +23,34 @@ VR Video player built using html & js.
 
 ## Bugs/Improvements
 
-Github issues: https://github.com/raffleberry/aframe-vr-player/issues
+Github issues: https://github.com/Ramshad-dev/aframe-vr-player/issues
 
 ## Usage/Installation
 ### Online
-Use the [online version](https://raffleberry.github.io/aframe-vr-player/) on your web browser. Choose the video with file picker. 
+Use the [online version](https://ramshad-dev.github.io/aframe-vr-player/) on your web browser. Choose a local video with the file picker.
 
-### CLI
-1) Download `avrp` from [avrp releases](https://github.com/raffleberry/avrp/releases) section
+### CLI (with avrp)
+For local/network playback, desktop screensharing, and file browsing, use the companion [avrp](https://github.com/Ramshad-dev/avrp) server.
+
+1) Download `avrp` from [avrp releases](https://github.com/Ramshad-dev/avrp/releases)
 2) Choose the `videos` folder
 3) Make sure your device and PC are connected on the same wifi/network
-4) go to the URL specified on the cli (192.168.X.X) on web browser of your device(I recommend Chrome on cardboard or firefox reality on oculus quest)
-5) Accept SSL certificate and enjoy
-#### Update to latest version
-```sh
-avrp --update
-# 2025/08/24 18:51:08 update.go:101: Current version: d80b4871a63b1c4bfd098ef75237cc43f6f85798
-# 2025/08/24 18:51:08 update.go:102: Checking for updates
-# 2025/08/24 18:51:09 update.go:109: Commit Details :-
+4) Open the URL shown by the CLI (e.g. `https://192.168.X.X:8443`) in your device browser (Chrome on Cardboard / Meta Quest Browser, etc.)
+5) Accept the SSL certificate and enjoy
 
-# Date: 2025-08-21 16:17:37 +0000 UTC
-# Message:
-# feat: 2way switch video presets
-# fix: ui/view angle z offset
-
-
-
-# Press Enter to update
-
-```
-[More info](https://github.com/raffleberry/avrp?tab=readme-ov-file#usage)
+[More info](https://github.com/Ramshad-dev/avrp?tab=readme-ov-file#usage)
 
 
 
 ## Development
 ```sh
-git clone https://github.com/raffleberry/aframe-vr-player.git
+git clone https://github.com/Ramshad-dev/aframe-vr-player.git
 cd aframe-vr-player
 
-# go install github.com/raffleberry/avrp@latest
-# or download the CLI from https://github.com/raffleberry/avrp/releases
-# 
+# install avrp (companion server)
+# go install github.com/Ramshad-dev/avrp@latest
+# or download from https://github.com/Ramshad-dev/avrp/releases
+
 avrp --dev
 ```
 ## Compatibility
@@ -83,4 +74,3 @@ It should be run on WebXR compatible Web Browsers([More Info.](https://aframe.io
 
 ## Contributing
 We welcome contributions from the community to enhance AFRAME VR Player and make it even better. If you have any suggestions, bug reports, or feature requests, please feel free to open an issue or submit a pull request.
-
