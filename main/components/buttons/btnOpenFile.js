@@ -1,4 +1,5 @@
 import { El } from "../../elems.js";
+import { setupDeviceVideos } from "../../web/setupFileInput.js";
 import { C_FILES } from "../dialog/Files.js";
 import { DIALOG_SETTINGS } from "../dialog/Settings.js";
 import { DIALOG_INPUT_BINDINGS } from "../dialog/InputBindings.js";
@@ -16,14 +17,13 @@ AFRAME.registerComponent('btn-open-file', {
     init: function () {
         let el = this.el
         let d = El.dialog
-        // old web build
-        // if (import.meta.env.VITE_WEB) {
-        //     setupWebFileInput()
-        //     el.addEventListener('click', (e) => {
-        //         El.file.click()
-        //     })
-        //     return
-        // }
+
+        setupDeviceVideos(() => {
+            if (d.hasAttribute(C_FILES) && d.getAttribute('dialog-utils')?.screen === C_FILES) {
+                d.setAttribute(C_FILES, { reRender: 'rerender' })
+            }
+        })
+
         el.addEventListener('click', () => {
             if (d.hasAttribute(C_FILES)) {
                 if (d.object3D.visible) {

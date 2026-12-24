@@ -140,7 +140,7 @@ AFRAME.registerComponent(C_VID_STATE, {
         })
 
 
-        this.setupKeys(this.data.src)
+        this.setupKeys(this.data.src, this.data.fileName)
         this.lastUpdate = Date.now()
 
         if (this.video.readyState >= 1) { this.onVideoLoad }
@@ -156,13 +156,13 @@ AFRAME.registerComponent(C_VID_STATE, {
 
             // new video selected
             if (od.src !== d.src) {
-                this.setupKeys(d.src)
+                this.setupKeys(d.src, d.fileName)
                 if (isHlsSource(d.src)) {
                     attachHls(this.video, d.src)
                 } else {
                     detachHls()
                     this.video.src = d.src
-                    this.video.play()
+                    this.video.play().catch(() => {})
                 }
             }
 
@@ -206,8 +206,8 @@ AFRAME.registerComponent(C_VID_STATE, {
         }
     },
 
-    setupKeys: function (src) {
-        this.fileName = getFileName(src)
+    setupKeys: function (src, fileName) {
+        this.fileName = fileName || getFileName(src)
         this.presetKey = `VID_P_${this.fileName}`
         this.timeKey = `VID_T_${this.fileName}`
     },

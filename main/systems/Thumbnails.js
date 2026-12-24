@@ -35,9 +35,10 @@ AFRAME.registerSystem(THUMBNAILS, {
 
     processSrc: function () {
         this.src = this.video.src
-        if (!Number.isFinite(this.video.duration) || this.video.duration <= 0) {
+        const isServerVideo = new RegExp(FILE_GET_URL).test(String(this.src || ''))
+        if (!Number.isFinite(this.video.duration) || this.video.duration <= 0 || !isServerVideo) {
             this.current = ''
-            this.disposeThumbs(this.thumbs, 'Live stream has no thumbnails')
+            this.disposeThumbs(this.thumbs, 'No server thumbnails for this source')
             this.thumbs = []
             this.error = ''
             this.loading = false

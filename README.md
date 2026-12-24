@@ -27,7 +27,7 @@ Github issues: https://github.com/Ramshad-dev/aframe-vr-player/issues
 
 ## Usage/Installation
 ### Online
-Use the [online version](https://ramshad-dev.github.io/aframe-vr-player/) on your web browser. Choose a local video with the file picker.
+Use the [online version](https://ramshad-dev.github.io/aframe-vr-player/) on your web browser. Tap **Choose videos** in the 3D listing panel to pick one or more videos from your device, then tap a video tile to play it. Browsers cannot read device storage automatically, so pick your videos again each time you open the page.
 
 ### CLI (with avrp)
 For local/network playback, desktop screensharing, and file browsing, use the companion [avrp](https://github.com/Ramshad-dev/avrp) server.
