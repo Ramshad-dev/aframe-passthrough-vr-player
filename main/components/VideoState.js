@@ -23,8 +23,13 @@ const getScreenConfig = () => {
     return screenConfigPromise
 }
 
-const isScreenshareSource = (src, config) =>
-    !!config && config.enabled && !!config.path && (src || '').includes(config.path)
+const isScreenshareSource = (src, config) => {
+    if (!config || !config.enabled) return false
+    // Match by file name too, so relative ('./file/...') and absolute
+    // ('/file/...') player paths both detect the screenshare stream.
+    if ((src || '').toLowerCase().includes('screenshare.m3u8')) return true
+    return !!config.path && (src || '').includes(config.path)
+}
 
 const detachHls = () => {
     hlsAttachId++
