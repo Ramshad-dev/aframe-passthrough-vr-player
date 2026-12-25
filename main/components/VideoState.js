@@ -86,6 +86,7 @@ AFRAME.registerComponent(C_VID_STATE, {
         src: { type: 'string', default: 'static/sample.mp4' },
         fileName: { type: 'string', default: 'sample.mp4' },
         resumeVideo: { type: 'boolean', default: false },
+        _webrtcBusy: { type: 'boolean', default: false },
     },
 
     init: function () {
