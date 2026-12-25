@@ -1,66 +1,57 @@
 import { El } from '../elems.js';
-import { C_VID_STATE } from '../components/VideoState.js';
-import { Store } from '../store.js';
+import { C_VID_STATE, detachHls } from '../components/VideoState.js';
 
 const WEBRTC_OFFER_URL = './screen/webrtc/offer';
 const WEBRTC_ANSWER_URL = './screen/webrtc/answer';
 const WEBRTC_ICE_URL = './screen/webrtc/ice_servers';
 
-const LAST_WEBRTC_SRC_KEY = 'webrtcSrc';
-
 let pc = null;
-let videoTrackSender = null;
-let controller = null;
-
-function shutdown() {
-    if (controller && controller.abort) {
-        controller.abort();
-        controller = null;
-    }
-    if (pc) {
-        try { pc.close(); } catch (e) {}
-        pc = null;
-    }
-    videoTrackSender = null;
-}
 
 function setBusy(busy) {
     if (!El.videoState) return;
-    const current = El.videoState.getAttribute(C_VID_STATE);
-    if (current == null) {
-        El.videoState.setAttribute(C_VID_STATE, {
-            src: '',
-            fileName: 'webrtc',
-            _webrtcBusy: busy,
-        });
-        return;
-    }
+    const current = El.videoState.getAttribute(C_VID_STATE) || {};
     El.videoState.setAttribute(C_VID_STATE, {
-        src: current.src ?? current?.src ?? '',
-        fileName: current.fileName ?? current?.fileName ?? 'webrtc',
+        src: current.src ?? '',
+        fileName: current.fileName ?? 'screenshare-webrtc',
         _webrtcBusy: busy,
     });
 }
 
-function storeLastSrc(src) {
-    if (src != null) Store.set(LAST_WEBRTC_SRC_KEY, src);
-}
-
-function lastSrc() {
-    return Store.get(LAST_WEBRTC_SRC_KEY) ?? null;
+export function detachWebRtc() {
+    if (pc) {
+        try { pc.ontrack = null; pc.oniceconnectionstatechange = null; pc.close(); } catch (e) {}
+        pc = null;
+    }
+    if (El.video) {
+        try {
+            El.video.pause();
+            El.video.srcObject = null;
+        } catch (e) {}
+    }
+    setBusy(false);
 }
 
 async function fetchJSON(url, init) {
     const res = await fetch(url, init);
     if (!res.ok) {
-        throw new Error(`WebRTC signaling error ${res.status} from ${url}`);
+        let msg = `${res.status} ${res.statusText}`;
+        try {
+            const t = await res.text();
+            if (t) msg = t;
+        } catch (e) {}
+        throw new Error(`WebRTC signaling error from ${url}: ${msg}`);
     }
+    if (res.status === 204) return null;
     return res.json();
 }
 
 async function getIceServers() {
-    const data = await fetchJSON(WEBRTC_ICE_URL);
-    return data.iceServers ?? [];
+    try {
+        const data = await fetchJSON(WEBRTC_ICE_URL);
+        return (data && data.iceServers) ? data.iceServers : [];
+    } catch (e) {
+        return [{ urls: ['stun:stun.l.google.com:19302'] }];
+    }
 }
 
 async function getOffer() {
@@ -71,7 +62,7 @@ async function getOffer() {
     if (data.type && data.type !== 'offer') {
         throw new Error(`WebRTC offer type is ${data.type}, expected offer`);
     }
-    return data.sdp;
+    return data;
 }
 
 async function postAnswer(sdp) {
@@ -82,115 +73,87 @@ async function postAnswer(sdp) {
     });
 }
 
-function sdpVideoCodecs(sdp) {
-    const codecs = [];
-    const lines = sdp.split(/\r?\n/);
-    let inVideo = false;
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (line.startsWith('m=')) {
-            inVideo = line.trim().startsWith('m=video');
-            continue;
-        }
-        if (!inVideo) continue;
-        if (line.startsWith('a=rtpmap:')) {
-            const parts = line.slice(8).split(' ');
-            if (parts.length >= 2) {
-                const name = parts[1];
-                if (name.startsWith('H264') || name.startsWith('VP8') || name.startsWith('VP9')) {
-                    const fmtpLine = lines[i + 1];
-                    codecs.push({ payloadType: parts[0], fmtpLine });
-                }
+function waitForIceGathering(conn) {
+    if (conn.iceGatheringState === 'complete') return Promise.resolve();
+    return new Promise((resolve) => {
+        const timeout = setTimeout(() => {
+            conn.removeEventListener('icegatheringstatechange', check);
+            resolve();
+        }, 2000);
+        function check() {
+            if (conn.iceGatheringState === 'complete') {
+                clearTimeout(timeout);
+                conn.removeEventListener('icegatheringstatechange', check);
+                resolve();
             }
         }
-    }
-    return codecs;
+        conn.addEventListener('icegatheringstatechange', check);
+    });
 }
 
-function preferredVideoCodec(sdp) {
-    const codecs = sdpVideoCodecs(sdp);
-    if (codecs.some(c => c.fmtpLine && c.fmtpLine.includes('packetization-mode=1'))) {
-        return codecs.find(c => c.fmtpLine && c.fmtpLine.includes('packetization-mode=1'));
-    }
-    if (codecs.some(c => c.fmtpLine && c.fmtpLine.includes('profile-level-id'))) {
-        return codecs.find(c => c.fmtpLine && c.fmtpLine.includes('profile-level-id'));
-    }
-    return codecs[0] ?? null;
-}
+async function startWebRtcSession() {
+    if (!El.video) throw new Error('Video element is not available');
 
-async function startFromServerSrc(src) {
-    if (pc && videoTrackSender) {
-        shutdown();
-    }
+    detachWebRtc();
+    try { detachHls(); } catch (e) {}
+    try {
+        El.video.pause();
+        El.video.removeAttribute('src');
+        El.video.load();
+    } catch (e) {}
 
-    const offerSdp = await getOffer();
+    setBusy(true);
+
+    const offer = await getOffer();
     const iceServers = await getIceServers();
 
-    try {
-        pc = new RTCPeerConnection({ iceServers });
-    } catch (e) {
-        throw new Error(`WebRTC init error: ${e.message}`);
-    }
+    pc = new RTCPeerConnection({ iceServers });
 
     pc.oniceconnectionstatechange = () => {
-        if (pc && pc.iceConnectionState === 'disconnected') {
-            shutdown();
+        if (!pc) return;
+        const st = pc.iceConnectionState;
+        console.log('WebRTC ICE state:', st);
+        if (st === 'failed' || st === 'closed') {
             setBusy(false);
-            if (El.video && El.video.srcObject) {
-                try { El.video.srcObject = null; } catch (e) {}
-            }
         }
     };
 
     pc.ontrack = (event) => {
-        if (!El.video) return;
-        if (event.streams && event.streams[0]) {
-            El.video.srcObject = event.streams[0];
+        const stream = (event.streams && event.streams[0]) ? event.streams[0] : new MediaStream([event.track]);
+        El.video.srcObject = stream;
+        El.video.muted = false;
+        const p = El.video.play();
+        if (p && p.catch) p.catch(() => {});
+        if (El.videoState) {
+            El.videoState.setAttribute(C_VID_STATE, {
+                src: '',
+                fileName: 'screenshare (webrtc)',
+                _webrtcBusy: false,
+            });
         }
     };
 
-    const desc = new RTCSessionDescription({ type: 'offer', sdp: offerSdp });
-    await pc.setRemoteDescription(desc);
-
+    await pc.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: offer.sdp }));
     const answer = await pc.createAnswer();
     await pc.setLocalDescription(answer);
-    await postAnswer(answer.sdp);
+    await waitForIceGathering(pc);
 
-    if (pc.remoteDescription && pc.remoteDescription.type === 'offer') {
-        const codec = preferredVideoCodec(pc.remoteDescription.sdp);
-        if (!codec) {
-            shutdown();
-            setBusy(false);
-            throw new Error('WebRTC offer does not contain a usable video codec');
-        }
-    }
+    const local = pc.localDescription;
+    if (!local || !local.sdp) throw new Error('Failed to create local SDP answer');
+    await postAnswer(local.sdp);
 
     setBusy(false);
-    storeLastSrc(src);
 }
 
-export function attachWebRtcToVideo(src) {
-    if (!El.video) {
-        throw new Error('Video element is not available');
-    }
-    shutdown();
-    setBusy(true);
-    controller = new AbortController();
-    startFromServerSrc(src).catch((e) => {
-        if (controller && !controller.signal.aborted) {
-            console.error('WebRTC start failed:', e);
-            setBusy(false);
-        }
+export function attachWebRtcToVideo() {
+    startWebRtcSession().catch((e) => {
+        console.error('WebRTC start failed:', e);
+        detachWebRtc();
     });
 }
 
 export function openWebRtcFromSettings() {
-    const src = lastSrc();
-    if (!src) {
-        console.warn('WebRTC stream link dialog: no last WebRTC source');
-        return;
-    }
-    attachWebRtcToVideo(src);
+    attachWebRtcToVideo();
 }
 
 export function isWebRtcBusy() {

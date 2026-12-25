@@ -3,6 +3,7 @@ import { Store } from "../store.js"
 import { createEl, getFileName, setAttr } from "../utils.js";
 import { videoPresets } from "./env/EnvManager.js";
 import { ST, getSettings } from "./settings/Settings.js"
+import { detachWebRtc } from "../web/webrtc.js";
 
 export const C_VID_STATE = 'video-state'
 
@@ -31,7 +32,7 @@ const isScreenshareSource = (src, config) => {
     return !!config.path && (src || '').includes(config.path)
 }
 
-const detachHls = () => {
+export const detachHls = () => {
     hlsAttachId++
     if (!hls) return
     hls.destroy()
@@ -161,6 +162,7 @@ AFRAME.registerComponent(C_VID_STATE, {
 
             // new video selected
             if (od.src !== d.src) {
+                try { detachWebRtc(); } catch (e) {}
                 this.setupKeys(d.src, d.fileName)
                 if (isHlsSource(d.src)) {
                     attachHls(this.video, d.src)
@@ -218,6 +220,7 @@ AFRAME.registerComponent(C_VID_STATE, {
     },
 
     remove: function () {
+        detachWebRtc()
         detachHls()
         El.controls.removeChild(this.toggleModeBtn)
         this.video.removeEventListener('timeupdate', this.saveVidTime)
