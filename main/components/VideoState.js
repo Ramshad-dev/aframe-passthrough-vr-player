@@ -3,7 +3,7 @@ import { Store } from "../store.js"
 import { createEl, getFileName, setAttr } from "../utils.js";
 import { videoPresets } from "./env/EnvManager.js";
 import { ST, getSettings } from "./settings/Settings.js"
-import { detachWebRtc } from "../web/webrtc.js";
+import { attachWebRtcToVideo, detachWebRtc } from "../web/webrtc.js";
 
 export const C_VID_STATE = 'video-state'
 
@@ -14,6 +14,8 @@ let hlsAttachId = 0
 let screenConfigPromise = null
 
 const isHlsSource = (src) => /\.m3u8(?:$|[?#])/i.test(src || '')
+const isWebRtcSource = (src) => /\.webrtc(?:$|[?#])/i.test(src || '')
+const isStreamSource = (src) => isHlsSource(src) || isWebRtcSource(src)
 
 const getScreenConfig = () => {
     if (!screenConfigPromise) {
@@ -165,7 +167,10 @@ AFRAME.registerComponent(C_VID_STATE, {
             if (od.src !== d.src) {
                 try { detachWebRtc(); } catch (e) {}
                 this.setupKeys(d.src, d.fileName)
-                if (isHlsSource(d.src)) {
+                if (isWebRtcSource(d.src)) {
+                    detachHls()
+                    attachWebRtcToVideo(d.fileName)
+                } else if (isHlsSource(d.src)) {
                     attachHls(this.video, d.src)
                 } else {
                     detachHls()
@@ -176,7 +181,7 @@ AFRAME.registerComponent(C_VID_STATE, {
 
         }
 
-        if (getSettings(ST.RESUME_VIDEO) && !isHlsSource(d.src)) {
+        if (getSettings(ST.RESUME_VIDEO) && !isStreamSource(d.src)) {
             this.video.addEventListener('timeupdate', this.saveVidTime)
         } else {
             this.video.removeEventListener('timeupdate', this.saveVidTime)
@@ -190,7 +195,7 @@ AFRAME.registerComponent(C_VID_STATE, {
     onVideoLoad: function () {
         this.lastUpdate = Date.now()
 
-        if (getSettings(ST.RESUME_VIDEO) && !isHlsSource(this.data.src)) {
+        if (getSettings(ST.RESUME_VIDEO) && !isStreamSource(this.data.src)) {
             let t = Store.get(this.timeKey)
             if (t) {
                 this.video.currentTime = t
