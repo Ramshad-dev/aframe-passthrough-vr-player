@@ -41,7 +41,7 @@ For local/network playback, desktop screensharing, and file browsing, use the co
 [More info](https://github.com/Ramshad-dev/avrp?tab=readme-ov-file#usage)
 
 ### WebRTC screensharing (low latency)
-With a matching `avrp` build, start the server with `avrp -d "C:\Videos" -ss -ss-t webrtc` and tap the **WebRTC** button on the player control bar. The player fetches a live SDP offer/ICE servers from the server, answers it, and attaches the incoming video/audio tracks directly to the player. Tapping the button again starts a fresh connection. Default screensharing (`-ss`) uses HLS and appears as `screenshare.m3u8` in the file browser.
+With a matching `avrp` build, start the server with `avrp -d "C:\Videos" -ss -ss-t webrtc` and open `screenshare.webrtc` from the file browser (just like `screenshare.m3u8` for HLS). The player fetches a live SDP offer/ICE servers from the server, answers it, and attaches the incoming video/audio tracks directly to the player. Switching to another video disconnects the WebRTC stream. Default screensharing (`-ss`) uses HLS and appears as `screenshare.m3u8` in the file browser.
 
 ## Development
 ```sh

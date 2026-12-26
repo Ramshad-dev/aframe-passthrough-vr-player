@@ -53,6 +53,7 @@ const videoExtensions = [
     "svi",
     "vob",
     "webm",
+    "webrtc",
     "wmv",
     "yuv"
 ]
