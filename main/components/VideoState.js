@@ -14,7 +14,7 @@ let hlsAttachId = 0
 let screenConfigPromise = null
 
 const isHlsSource = (src) => /\.m3u8(?:$|[?#])/i.test(src || '')
-const isWebRtcSource = (src) => /\.webrtc(?:$|[?#])/i.test(src || '')
+export const isWebRtcSource = (src) => /\.webrtc(?:$|[?#])/i.test(src || '')
 const isStreamSource = (src) => isHlsSource(src) || isWebRtcSource(src)
 
 const getScreenConfig = () => {
