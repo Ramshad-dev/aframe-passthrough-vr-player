@@ -43,6 +43,7 @@
       <img id="asset-refresh" src="assets/refresh.png">
       <img id="asset-settings" src="assets/settings.png">
       <img id="asset-link" src="assets/link.svg">
+      <img id="asset-webrtc" src="assets/webrtc.svg">
       <img id="asset-chroma-off" src="assets/chroma-off.svg">
       <img id="asset-chroma-on" src="assets/chroma-on.svg">
       <img id="asset-gamepad" src="assets/gamepad.svg">
@@ -91,32 +92,32 @@
         material="color: #333" video-controls timeline controls clickable>
       </a-entity>
 
-      <a-entity id="vol" btn-vol clickable button-highlight controls position="-25 -5 -60"></a-entity>
+      <a-entity id="vol" btn-vol clickable button-highlight controls position="-32 -5 -60"></a-entity>
 
-      <a-entity btn-video-zoom clickable controls position="-36 -5 -60"></a-entity>
+      <a-entity btn-video-zoom clickable controls position="-39 -5 -60"></a-entity>
 
-      <a-image btn-open-file clickable button-highlight controls src="#asset-vp-open-file" position="-14 -5 -60"
-        scale="5 5 1"></a-image>
-
-      <a-image btn-seek-back clickable button-highlight controls src="#asset-vp-seek-backward" position="-7 -5 -60"
+      <a-image btn-open-file clickable button-highlight controls src="#asset-vp-open-file" position="-25 -5 -60"
         scale="5 5 1"></a-image>
 
-      <a-image btn-pause-play clickable button-highlight controls src="#asset-vp-play" position="0 -5 -60"
+      <a-image btn-seek-back clickable button-highlight controls src="#asset-vp-seek-backward" position="-18 -5 -60"
         scale="5 5 1"></a-image>
 
-      <a-image btn-seek-forw clickable button-highlight controls src="#asset-vp-seek-forward" position="7 -5 -60"
+      <a-image btn-pause-play clickable button-highlight controls src="#asset-vp-play" position="-11 -5 -60"
         scale="5 5 1"></a-image>
-      <a-image btn-hide-controls clickable button-highlight controls src="#asset-vp-hide-ui" position="14 -5 -60"
+
+      <a-image btn-seek-forw clickable button-highlight controls src="#asset-vp-seek-forward" position="-4 -5 -60"
         scale="5 5 1"></a-image>
-      <a-image btn-settings clickable button-highlight controls src="#asset-settings" position="21 -5 -60"
+      <a-image btn-hide-controls clickable button-highlight controls src="#asset-vp-hide-ui" position="3 -5 -60"
         scale="5 5 1"></a-image>
-      <a-image btn-webrtc-link clickable button-highlight controls src="assets/webrtc.png" position="25 -5 -60"
+      <a-image btn-settings clickable button-highlight controls src="#asset-settings" position="10 -5 -60"
         scale="5 5 1"></a-image>
-      <a-image btn-stream-link clickable button-highlight controls src="#asset-link" position="28 -5 -60"
+      <a-image btn-webrtc-link clickable button-highlight controls src="#asset-webrtc" position="17 -5 -60"
         scale="5 5 1"></a-image>
-      <a-image btn-chroma-key clickable button-highlight controls src="#asset-chroma-off" position="35 -5 -60"
+      <a-image btn-stream-link clickable button-highlight controls src="#asset-link" position="24 -5 -60"
         scale="5 5 1"></a-image>
-      <a-image btn-input-bindings clickable button-highlight controls src="#asset-gamepad" position="42 -5 -60"
+      <a-image btn-chroma-key clickable button-highlight controls src="#asset-chroma-off" position="31 -5 -60"
+        scale="5 5 1"></a-image>
+      <a-image btn-input-bindings clickable button-highlight controls src="#asset-gamepad" position="38 -5 -60"
         scale="5 5 1"></a-image>
 
       <a-entity id="toggleAdjustUi" toggle-adjust-ui controls>

@@ -125,9 +125,10 @@ async function startWebRtcSession() {
         const p = El.video.play();
         if (p && p.catch) p.catch(() => {});
         if (El.videoState) {
+            const current = El.videoState.getAttribute(C_VID_STATE) || {};
             El.videoState.setAttribute(C_VID_STATE, {
-                src: '',
-                fileName: 'screenshare (webrtc)',
+                src: current.src ?? '',
+                fileName: current.fileName ?? 'screenshare (webrtc)',
                 _webrtcBusy: false,
             });
         }
